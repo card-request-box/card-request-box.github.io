@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- version 2026-11-18a -->
+<!-- version 2026-11-23a -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>現在の価格表</title>
@@ -302,6 +302,9 @@
   .tier-badge.t6 { background: #8A63C9; color: #fff; box-shadow: 0 3px 0 #5E3F93; }
   .tier-count { font-size: .8rem; color: var(--muted); font-weight: 700; }
   .tier-badge.pin { background: #2B2F3A; color: #fff; box-shadow: 0 3px 0 #11141A; font-size: 1rem; }
+  .pin-link { display: block; margin: 8px 0 0; padding: 12px 14px; border-radius: 14px; background: #5865F2; color: #fff; font-weight: 800; text-align: center; text-decoration: none; box-shadow: 0 4px 0 #3C45A5; }
+  .pin-link small { display: block; font-size: .72rem; font-weight: 700; opacity: .85; margin-top: 2px; }
+  .pin-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .tcard { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--soft); border: 2px solid transparent; border-radius: 12px; padding: 9px 12px; margin-bottom: 6px; cursor: pointer; }
   .tcard[aria-pressed="true"] { border-color: var(--gold-deep); background: color-mix(in srgb, var(--gold) 22%, var(--panel)); }
   .tcard:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -435,6 +438,9 @@
     GAS_URL: "https://script.google.com/macros/s/AKfycbxfcJFpA0QjPY07_Cw_bJiaeXmeElMYDphnG_cjHZF4X6tf_IAF3ItcBJySQWFuIu6H/exec",
     DM_ID: "1249919714022678528",
     DM_NAME: "そす",
+    // 石垢の下に出すリンク（空にすると出さない）
+    PIN_LINK: "https://discord.gg/3AJJuWdWz",
+    PIN_LINK_TEXT: "こちらで購入がお得",
     // true: 見た目確認用（サンプルのデータを使う）
     PREVIEW: false
   };
@@ -585,6 +591,12 @@
         upd();
         row.append(b, qb); g.appendChild(row);
       });
+      // 石垢の下に、購入先へのリンク
+      if (gr.pin && CONFIG.PIN_LINK) {
+        const a = mk("a", "pin-link", CONFIG.PIN_LINK_TEXT); a.href = CONFIG.PIN_LINK; a.target = "_blank"; a.rel = "noopener";
+        a.append(mk("small", "", "Discordが開きます"));
+        g.appendChild(a);
+      }
       box.appendChild(g);
     });
   }
