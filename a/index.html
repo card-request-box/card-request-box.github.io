@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>開封済みアカウント一覧</title>
+<meta name="description" content="パックを開けたあとの、カードが入ったアカウントの一覧です。カード名で探せます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://card-request-box.github.io/a/">
+<meta property="og:title" content="★開封済みアカウント一覧">
+<meta property="og:description" content="カード名で探して、番号で買えます。">
+<meta property="og:image" content="https://card-request-box.github.io/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E1633">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-top: #0E1633; --sky-bottom: #25346A; --gold: #F2C14E; --gold-deep: #C9962A;
+    --panel: #FBFAF5; --ink: #18213D; --muted: #5C6781; --line: #DADDE5; --soft: #EEF0F6; --ok: #2E8B57;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --panel: #151F42; --ink: #EEF1FA; --muted: #A3ADC6; --line: #2F3B66; --soft: #1D2850; --ok: #6FD39A; }
+  }
+  * { box-sizing: border-box; }
+  html { min-height: 100%; background: var(--sky-bottom); }
+  body {
+    margin: 0; min-height: 100vh; color: #fff;
+    background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom)) fixed;
+    font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 18px 14px 60px; }
+  h1 { margin: 6px 0 4px; font-size: 1.45rem; font-weight: 800; letter-spacing: .02em; }
+  h1 .star { color: var(--gold); }
+  .lead { margin: 0 0 14px; color: #C9D1EA; font-size: .92rem; line-height: 1.6; }
+  .how { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; padding: 0; list-style: none; }
+  .how li { flex: 1 1 200px; background: rgba(255,255,255,.07); border: 1px solid rgba(242,193,78,.3); border-radius: 12px; padding: 9px 11px; font-size: .86rem; line-height: 1.5; }
+  .how b { color: var(--gold); margin-right: 4px; }
+  .how a { color: var(--gold); }
+
+  .tools { position: sticky; top: 0; z-index: 5; margin: 0 -14px 12px; padding: 10px 14px; background: rgba(14,22,51,.92); backdrop-filter: blur(6px); }
+  .row { display: flex; gap: 8px; }
+  .search { flex: 1; min-width: 0; position: relative; }
+  .search input { width: 100%; font: inherit; font-size: 16px; padding: 11px 36px 11px 14px; border-radius: 12px; border: 2px solid rgba(242,193,78,.45); background: var(--panel); color: var(--ink); }
+  .search input:focus { outline: none; border-color: var(--gold); }
+  .search .x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; padding: 4px 8px; display: none; }
+  .search.has .x { display: block; }
+  select { font: inherit; font-size: 15px; padding: 0 10px; border-radius: 12px; border: 2px solid rgba(242,193,78,.45); background: var(--panel); color: var(--ink); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 9px 0 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; font: inherit; font-size: .84rem; font-weight: 700; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; cursor: pointer; white-space: nowrap; }
+  .chip.on { background: var(--gold); border-color: var(--gold); color: #3A2A05; }
+  .chip .n { opacity: .7; font-weight: 400; margin-left: 3px; }
+  .count { margin: 4px 0 10px; color: #C9D1EA; font-size: .86rem; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; } }
+  .item { display: flex; flex-direction: column; text-align: left; font: inherit; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--panel); color: var(--ink); cursor: pointer; box-shadow: 0 0 0 2px rgba(242,193,78,.25); transition: transform .12s; }
+  .item:hover { transform: translateY(-2px); }
+  .thumb { position: relative; aspect-ratio: 3 / 4; background: var(--soft); overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .thumb .no { position: absolute; left: 6px; top: 6px; background: rgba(14,22,51,.85); color: var(--gold); font-weight: 800; font-size: .85rem; padding: 3px 8px; border-radius: 8px; }
+  .thumb .pics { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.6); color: #fff; font-size: .75rem; padding: 2px 7px; border-radius: 8px; }
+  .thumb .new { position: absolute; right: 6px; top: 6px; background: #E5484D; color: #fff; font-weight: 800; font-size: .72rem; padding: 3px 7px; border-radius: 8px; }
+  .body { padding: 8px 10px 10px; }
+  .price { font-weight: 800; font-size: 1.15rem; }
+  .price small { font-size: .75rem; font-weight: 700; margin-left: 1px; }
+  .cards { margin-top: 3px; font-size: .78rem; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .cards mark { background: rgba(242,193,78,.45); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .empty { text-align: center; padding: 50px 10px; color: #C9D1EA; line-height: 1.8; }
+
+  .modal { position: fixed; inset: 0; z-index: 20; background: rgba(5,9,24,.97); display: none; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .modal.open { display: block; }
+  .sheet { max-width: 720px; margin: 0 auto; padding: 14px 12px 40px; }
+  .top { position: sticky; top: 0; display: flex; align-items: center; gap: 10px; padding: 8px 0 10px; background: rgba(5,9,24,.95); z-index: 2; }
+  .top .t { flex: 1; font-weight: 800; font-size: 1.15rem; }
+  .top .t .p { color: var(--gold); margin-left: 6px; }
+  .close { border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 22px; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; }
+  .mcards { background: var(--panel); color: var(--ink); border-radius: 12px; padding: 10px 12px; font-size: .9rem; line-height: 1.6; margin-bottom: 10px; }
+  .mcards b { color: var(--muted); font-size: .8rem; display: block; }
+  .note { color: #C9D1EA; font-size: .85rem; margin: 0 0 10px; line-height: 1.6; }
+  .shots img { width: 100%; display: block; border-radius: 10px; margin: 0 0 10px; background: var(--soft); }
+  .buy { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: rgba(5,9,24,.95); }
+  .btn { flex: 1; font: inherit; font-weight: 800; font-size: 1rem; padding: 13px 10px; border-radius: 12px; border: 0; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn.copy { background: var(--gold); color: #3A2A05; }
+  .btn.go { background: #5865F2; color: #fff; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #fff; color: var(--ink); font-weight: 800; padding: 10px 16px; border-radius: 999px; z-index: 30; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .foot { margin-top: 26px; text-align: center; font-size: .8rem; color: #9AA5C6; }
+  .foot a { color: #C9D1EA; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="star">★</span>開封済みアカウント</h1>
+  <p class="lead">パックを開けたあとの、カードが入ったアカウントです。カード名で探して、ほしいアカウントの番号で買えます。</p>
+  <ol class="how">
+    <li><b>①</b>ほしいアカウントを押して、番号をコピー</li>
+    <li><b>②</b>Discordの「🃏開封済みアカウント」で「番号で買う」を押して、番号を入力</li>
+    <li><b>③</b>いつもと同じPayPayのお支払いで、自動でお渡し（<a href="https://discord.gg/3AJJuWdWz" target="_blank" rel="noopener">サーバーに入る</a>）</li>
+  </ol>
+
+  <div class="tools">
+    <div class="row">
+      <label class="search" id="sbox"><input id="q" type="text" placeholder="カード名でさがす" autocomplete="off" enterkeyhint="search"><button class="x" id="qx" type="button" aria-label="消す">×</button></label>
+      <select id="sort" aria-label="並べかえ">
+        <option value="new">新しい順</option>
+        <option value="cheap">安い順</option>
+        <option value="high">高い順</option>
+        <option value="many">カードが多い順</option>
+      </select>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="count" id="count">読み込み中…</div>
+  <div class="grid" id="grid"></div>
+  <div class="foot"><a href="/">配布リクエスト</a>　<a href="/tier.html">現在の価格</a>　<a href="/roulette.html">ルーレット</a>　<a href="https://discord.gg/3AJJuWdWz">Discord</a></div>
+</div>
+
+<div class="modal" id="modal" aria-modal="true" role="dialog">
+  <div class="sheet">
+    <div class="top"><div class="t" id="mt"></div><button class="close" id="mclose" aria-label="閉じる">×</button></div>
+    <div class="mcards" id="mcards"></div>
+    <p class="note">画像で中身を確かめてから、番号をコピーしてDiscordで買ってください。</p>
+    <div class="shots" id="shots"></div>
+    <div class="buy">
+      <button class="btn copy" id="bcopy"></button>
+      <a class="btn go" id="bgo" target="_blank" rel="noopener">Discordで買う</a>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var CHANNEL = 'https://discord.com/channels/1574291238222299236/1582620806645547040';
+  var $ = function (id) { return document.getElementById(id); };
+  var items = [], chip = '', openNo = null;
+
+  // ひらがな・カタカナ・全角半角・大文字小文字をそろえて検索する
+  function norm(s) {
+    return String(s || '').normalize('NFKC').toLowerCase()
+      .replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); })
+      .replace(/[\s・･\-ー－]/g, '');
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function yen(n) { return Number(n).toLocaleString('ja-JP'); }
+  function hit(card, q) { return q && norm(card).indexOf(q) >= 0; }
+  function toast(t) { var e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('show'); }, 1600); }
+
+  function buildChips() {
+    var cnt = {};
+    items.forEach(function (it) { (it.cards || []).forEach(function (c) { var k = c.trim(); if (k) cnt[k] = (cnt[k] || 0) + 1; }); });
+    var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || a.localeCompare(b, 'ja'); }).slice(0, 20);
+    var box = $('chips'); box.innerHTML = '';
+    if (!top.length) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    var all = document.createElement('button'); all.className = 'chip' + (chip ? '' : ' on'); all.textContent = 'すべて'; all.onclick = function () { chip = ''; render(); buildChips(); };
+    box.appendChild(all);
+    top.forEach(function (c) {
+      var b = document.createElement('button'); b.className = 'chip' + (chip === c ? ' on' : '');
+      b.innerHTML = esc(c) + '<span class="n">' + cnt[c] + '</span>';
+      b.onclick = function () { chip = chip === c ? '' : c; render(); buildChips(); };
+      box.appendChild(b);
+    });
+  }
+
+  function render() {
+    var q = norm($('q').value), cq = norm(chip);
+    $('sbox').classList.toggle('has', !!$('q').value);
+    var list = items.filter(function (it) {
+      var cs = it.cards || [];
+      if (cq && !cs.some(function (c) { return norm(c) === cq; })) return false;
+      if (q && !cs.some(function (c) { return hit(c, q); }) && String(it.no) !== q) return false;
+      return true;
+    });
+    var s = $('sort').value;
+    list.sort(function (a, b) {
+      if (s === 'cheap') return a.price - b.price || b.no - a.no;
+      if (s === 'high') return b.price - a.price || b.no - a.no;
+      if (s === 'many') return (b.cards || []).length - (a.cards || []).length || b.no - a.no;
+      return b.no - a.no;
+    });
+    $('count').textContent = items.length ? (list.length === items.length ? '出品中 ' + items.length + '件' : items.length + '件中 ' + list.length + '件') : '';
+    var g = $('grid'); g.innerHTML = '';
+    if (!items.length) { g.innerHTML = '<div class="empty" style="grid-column:1/-1">いまは出品がありません。<br>入荷したらDiscordでお知らせします。</div>'; return; }
+    if (!list.length) { g.innerHTML = '<div class="empty" style="grid-column:1/-1">見つかりませんでした。<br>ほかの書き方（ひらがな・カタカナ）でも探してみてください。</div>'; return; }
+    var now = Date.now();
+    list.forEach(function (it) {
+      var b = document.createElement('button'); b.className = 'item'; b.type = 'button';
+      var cs = (it.cards || []).slice();
+      if (q || cq) cs.sort(function (x, y) { return (hit(y, q) || norm(y) === cq) - (hit(x, q) || norm(x) === cq); });
+      var cardsHtml = cs.map(function (c) { return (hit(c, q) || (cq && norm(c) === cq)) ? '<mark>' + esc(c) + '</mark>' : esc(c); }).join('、');
+      var img = it.imgs && it.imgs[0];
+      b.innerHTML = '<div class="thumb">' + (img ? '<img loading="lazy" alt="" src="' + esc(img.t || img.f) + '">' : '') +
+        '<span class="no">No.' + it.no + '</span>' +
+        (it.at && now - it.at < 2 * 86400000 ? '<span class="new">NEW</span>' : '') +
+        (it.imgs && it.imgs.length > 1 ? '<span class="pics">画像' + it.imgs.length + '枚</span>' : '') + '</div>' +
+        '<div class="body"><div class="price">' + yen(it.price) + '<small>円</small></div><div class="cards">' + (cardsHtml || '　') + '</div></div>';
+      b.onclick = function () { openItem(it.no, true); };
+      g.appendChild(b);
+    });
+  }
+
+  function openItem(no, push) {
+    var it = items.filter(function (x) { return x.no === no; })[0];
+    if (!it) return;
+    openNo = no;
+    $('mt').innerHTML = 'No.' + it.no + '<span class="p">' + yen(it.price) + '円</span>';
+    $('mcards').innerHTML = (it.cards && it.cards.length ? '<b>おもなカード</b>' + it.cards.map(esc).join('、') : '<b>おもなカード</b>画像をご覧ください') + (it.note ? '<div style="margin-top:6px">' + esc(it.note) + '</div>' : '');
+    $('shots').innerHTML = (it.imgs || []).map(function (im) { return '<img loading="lazy" alt="" src="' + esc(im.f || im.t) + '">'; }).join('');
+    $('bcopy').textContent = 'No.' + it.no + ' をコピー';
+    $('bgo').href = CHANNEL;
+    $('modal').classList.add('open'); $('modal').scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    if (push) history.pushState({ no: no }, '', '#' + no);
+  }
+  function closeItem(back) {
+    $('modal').classList.remove('open'); document.body.style.overflow = ''; openNo = null;
+    if (back && location.hash) history.back();
+  }
+  $('mclose').onclick = function () { closeItem(true); };
+  $('modal').onclick = function (e) { if (e.target === $('modal')) closeItem(true); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openNo !== null) closeItem(true); });
+  window.addEventListener('popstate', function () { var n = Number(location.hash.slice(1)); if (n) openItem(n, false); else if (openNo !== null) closeItem(false); });
+  $('bcopy').onclick = function () {
+    var t = String(openNo);
+    var done = function () { toast('No.' + t + ' をコピーしました'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () { fallback(t); done(); });
+    else { fallback(t); done(); }
+  };
+  function fallback(t) { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }
+
+  $('q').addEventListener('input', render);
+  $('qx').onclick = function () { $('q').value = ''; render(); $('q').focus(); };
+  $('sort').addEventListener('change', render);
+
+  fetch('items.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    items = (Array.isArray(d) ? d : (d.items || [])).filter(function (x) { return x && x.no; });
+    buildChips(); render();
+    var n = Number(location.hash.slice(1)); if (n) openItem(n, false);
+  }).catch(function () { $('count').textContent = '読み込めませんでした。少し時間をおいて開き直してください。'; });
+})();
+</script>
+</body>
+</html>
